@@ -1,4 +1,7 @@
 export const authErrorResponses = {
+  invalidCredentials: {
+    error: 'user not found',
+  },
   unknownUser: {
     error: 'Note: Only defined users succeed registration',
   },

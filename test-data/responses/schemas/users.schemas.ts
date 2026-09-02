@@ -20,6 +20,17 @@ const createdUserAddressSchema = Joi.object({
   country: Joi.string().min(1).required(),
 }).required();
 
+const userPayloadResponseFields = {
+  name: Joi.string().min(1).required(),
+  job: Joi.string().min(1).required(),
+  email: Joi.string().email().required(),
+  department: Joi.string().min(1).required(),
+  active: Joi.boolean().required(),
+  skills: Joi.array().items(Joi.string().min(1)).min(1).required(),
+  address: createdUserAddressSchema,
+  _meta: metadataSchema,
+};
+
 export const usersListResponseSchema = Joi.object({
   page: Joi.number().integer().positive().required(),
   per_page: Joi.number().integer().positive().required(),
@@ -37,14 +48,12 @@ export const singleUserResponseSchema = Joi.object({
 }).required();
 
 export const createdUserResponseSchema = Joi.object({
-  name: Joi.string().min(1).required(),
-  job: Joi.string().min(1).required(),
-  email: Joi.string().email().required(),
-  department: Joi.string().min(1).required(),
-  active: Joi.boolean().required(),
-  skills: Joi.array().items(Joi.string().min(1)).min(1).required(),
-  address: createdUserAddressSchema,
+  ...userPayloadResponseFields,
   id: Joi.string().min(1).required(),
   createdAt: Joi.string().isoDate().required(),
-  _meta: metadataSchema,
+}).required();
+
+export const updatedUserResponseSchema = Joi.object({
+  ...userPayloadResponseFields,
+  updatedAt: Joi.string().isoDate().required(),
 }).required();

@@ -1,10 +1,17 @@
 import { describe, expect, test } from '@jest/globals';
 import Joi from 'joi';
-import { getUserById, getUsers, postUser } from '../../endpoints/users/users.js';
+import {
+  deleteUser,
+  getUserById,
+  getUsers,
+  postUser,
+  putUser,
+} from '../../endpoints/users/users.js';
 import { createUserPayload } from '../../test-data/requests/user.payloads.js';
 import {
   createdUserResponseSchema,
   singleUserResponseSchema,
+  updatedUserResponseSchema,
   usersListResponseSchema,
 } from '../../test-data/responses/schemas/users.schemas.js';
 
@@ -13,6 +20,7 @@ describe('Users', () => {
     const response = await getUsers({ page: 2 });
 
     expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/^application\/json/);
     expect(response.body.page).toBe(2);
     Joi.assert(response.body, usersListResponseSchema);
   });
@@ -36,6 +44,7 @@ describe('Users', () => {
     const response = await postUser(payload);
 
     expect(response.status).toBe(201);
+    expect(response.headers['content-type']).toMatch(/^application\/json/);
     expect(response.body).toMatchObject({
       name: payload.name,
       job: payload.job,
@@ -46,6 +55,36 @@ describe('Users', () => {
     expect(response.body.skills).toEqual(payload.skills);
     expect(response.body.address).toEqual(payload.address);
     Joi.assert(response.body, createdUserResponseSchema);
+  });
+
+  test('updates a user with customized data', async () => {
+    const userId = 2;
+    const payload = createUserPayload({
+      job: 'QA Automation Lead',
+      active: false,
+    });
+    const response = await putUser(userId, payload);
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/^application\/json/);
+    expect(response.body).toMatchObject({
+      name: payload.name,
+      job: payload.job,
+      email: payload.email,
+      department: payload.department,
+      active: payload.active,
+    });
+    expect(response.body.skills).toEqual(payload.skills);
+    expect(response.body.address).toEqual(payload.address);
+    Joi.assert(response.body, updatedUserResponseSchema);
+  });
+
+  test('deletes a user', async () => {
+    const response = await deleteUser(2);
+
+    expect(response.status).toBe(204);
+    expect(response.body).toEqual({});
+    expect(response.text).toBe('');
   });
 
   test('returns 404 for an unknown user', async () => {

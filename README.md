@@ -4,7 +4,7 @@
 
 _Part of [Lucas Porto's QA Automation Reference Collection](https://github.com/lucas-porto1): QA-first templates built for readability, reproducibility, and sustainable maintenance._
 
-A TypeScript reference architecture for API test automation with Supertest, Jest, Joi, reusable endpoint modules, response contract validation, static type checking, coverage, and CI execution.
+A TypeScript reference architecture for API test automation with Supertest, Jest, Joi, reusable endpoint modules, positive and negative scenarios, CRUD coverage, response contract validation, static type checking, coverage, and CI execution.
 
 ## Design principles
 
@@ -119,6 +119,13 @@ The project demonstrates two payload factory strategies:
 - `createUserPayload()` starts with complete valid defaults and accepts typed overrides, including a nested address merge, which keeps larger payloads readable.
 
 Choose the simplest strategy that matches the payload and scenario instead of forcing every request through one generic builder.
+
+## Included API coverage
+
+- Authentication and registration with successful, invalid, and missing-field scenarios.
+- User queries with list, single-resource, and not-found scenarios.
+- User creation, full update, and deletion using POST, PUT, and DELETE.
+- Status code, response header, payload, empty-response, and Joi contract assertions.
 
 ## Adding an endpoint
 
